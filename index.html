@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Ein Strauß für Vanchka, der niemals verwelkt</title>
+
+  <!-- Tailwind CSS für modernes, responsives Editorial-Layout -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Google Fonts: Editorial Serif (Cormorant Garamond) & Crisp Sans (Plus Jakarta Sans) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            ivory: '#FDF8F6',
+            cream: '#F9F1EE',
+            blush: '#F6DCE2',
+            rose: '#D88C9A',
+            deepRose: '#B86676',
+            gold: '#C5A059',
+            goldLight: '#E5D1A4',
+            espresso: '#2C2224',
+            muted: '#6E5D60'
+          },
+          fontFamily: {
+            serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+            sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+          }
+        }
+      }
+    }
+  </script>
+  <style>
+    /* Sanfte Animation für schwebende Blütenblätter im Hintergrund bis ganz nach unten */
+    @keyframes floatPetal {
+      0% {
+        transform: translate3d(0, -10vh, 0) rotate(0deg);
+        opacity: 0;
+      }
+      10% {
+        opacity: 0.65;
+      }
+      90% {
+        opacity: 0.55;
+      }
+      100% {
+        transform: translate3d(70px, 125vh, 0) rotate(520deg);
+        opacity: 0;
+      }
+    }
+
+    .petal {
+      position: fixed;
+      top: 0;
+      left: 0;
+      pointer-events: none;
+      z-index: 1;
+      will-change: transform, opacity;
+      animation: floatPetal linear infinite;
+    }
+
+    /* Konfetti-Canvas für das Finale */
+    #confetti-canvas {
+      position: fixed;
+      inset: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    /* Versteckte Blumen im Suchbild: kein Zittern/Blinken beim Hover, nur ruhiger Glow */
+    .hidden-flower {
+      cursor: pointer;
+      transition: opacity 0.45s ease, filter 0.3s ease;
+    }
+
+    .hidden-flower:hover {
+      filter: drop-shadow(0 0 12px rgba(216, 140, 154, 0.85));
+    }
+
+    .hidden-flower.found {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    /* Gesammelte Blüten im Strauß: feste Positionen, kein Hover-Shift/Jitter */
+    .bouquet-flower {
+      transition: opacity 0.65s ease, filter 0.25s ease;
+    }
+
+    .bouquet-flower.locked {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .bouquet-flower.unlocked {
+      opacity: 1;
+      cursor: pointer;
+    }
+
+    .bouquet-flower.unlocked:hover {
+      filter: drop-shadow(0 0 12px rgba(216, 140, 154, 0.75));
+    }
+
+    /* Goldene Rose in der Mitte des Straußes */
+    @keyframes royalGlow {
+      0%, 100% {
+        filter: drop-shadow(0 0 10px rgba(197, 160, 89, 0.6));
+      }
+      50% {
+        filter: drop-shadow(0 0 22px rgba(197, 160, 89, 0.95));
+      }
+    }
+
+    .royal-rose-unlocked {
+      opacity: 1 !important;
+      pointer-events: auto !important;
+      cursor: pointer;
+      animation: royalGlow 3s ease-in-out infinite;
+    }
+
+    /* Modal-Übergänge */
+    .modal-backdrop {
+      transition: opacity 0.3s ease;
+    }
+
+    .modal-card {
+      transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.3s ease;
+    }
+
+    /* Feine Editorial-Doppelrahmen */
+    .editorial-double-border {
+      border: 1px solid rgba(197, 160, 89, 0.45);
+      box-shadow: inset 0 0 0 4px #FDF8F6, inset 0 0 0 5px rgba(197, 160, 89, 0.25);
+    }
+
+    /* Sanfte Verwandlung vom SVG-Strauß zum echten Foto im Finale */
+    .bouquet-morph-svg {
+      transition: opacity 3.8s ease-in-out, transform 3.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .bouquet-morph-photo {
+      transition: opacity 3.8s ease-in-out, transform 3.8s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+  </style>
+</head>
+
+<body class="min-h-screen flex flex-col justify-between selection:bg-blush selection:text-espresso">
+
+  <!-- Eigene MP3-Hintergrundmusik (musik.mp3 im selben Ordner ablegen) -->
+  <audio id="bg-music" src="musik.mp3" loop preload="auto"></audio>
+
+  <!-- Konfetti-Canvas für Blütenblätter-Regen beim Finale -->
+  <canvas id="confetti-canvas" aria-hidden="true"></canvas>
+
+  <!-- ===================================================================== -->
+  <!-- GEDICHTE & INHALTE FÜR VANCHKA                                        -->
+  <!-- ===================================================================== -->
+  <script>
+    const CONFIG = {
+      empfaengerinName: "Vanchka",
+
+      // Die 6 versteckten Blumen mit exaktem Wortlaut und Zeilenumbrüchen
+      blumenDaten: [
+        {
+          id: "peony",
+          nummer: "Blume 01",
+          titel: "Farbe Rosa",
+          strophen: [
+            "Für mich gehört die Farbe Rosa zu dir, wie eine Krone zu einer Prinzessin\nIch mag dich nicht weil du bist Russin, ich will dich nicht nur als Bettgenossin,\nIch will dass du mir gehörst, weil du mein Herz geklaut hast"
+          ]
+        },
+        {
+          id: "rose",
+          nummer: "Blume 02",
+          titel: "Lehrer",
+          strophen: [
+            "Du siehst mich als netten Lehrer\naber wir sind uns hoffentlich einig:\nbesser ich bin dein Verehrer!"
+          ]
+        },
+        {
+          id: "blossom",
+          nummer: "Blume 03",
+          titel: "Generell Prinzipiell",
+          strophen: [
+            "Generell Prinzipiell bist du manchmal etwas zerstreut\nGenerell Prinzipiell weißt du manchmal Dinge nicht\nGenerell Prinzipiell benimmst du dich wie eine typische Blondine\nAber auch wenn dein Köpfchen diese Dinge negativ gewichtet\nMachen sie mein Herzchen süchtig nach dir."
+          ]
+        },
+        {
+          id: "tulip",
+          nummer: "Blume 04",
+          titel: "Schlechte Tage",
+          strophen: [
+            "Jeder Mensch hat schlechte Tage, und du hast manchmal viele\nAber sag mir welche Blume hat nicht viele?\nImmer allein im Sturm und im Gewitter\nDoch genau dieser Regen macht sie stärker\nDann wenn sie kommen die Sonnenstrahlen\nZeigen sich erst richtig ihre schönen Farben!"
+          ]
+        },
+        {
+          id: "anemone",
+          nummer: "Blume 05",
+          titel: "Russland und Armenien",
+          strophen: [
+            "Genug Gedichte erstmal. Was haben Russland und Armenien gemeinsam?",
+            "Fast die gleichen Feiertage; In Armenien kennt man russische Kultur; in Armenien ist Russisch so verbreitet wie englisch in Indien; sie haben Musik die dir gefallen; stimmt zwar alles aber das meinte ich jetzt nicht Maus.",
+            "Sie haben ein Paar hervorgebracht das so sehr zusammengehört, dass sogar Romeo und Julia neidisch werden."
+          ]
+        },
+        {
+          id: "ranunculus",
+          nummer: "Blume 06",
+          titel: "Blumen",
+          strophen: [
+            "Rosen sind Rot\nVeilchen sind Blau\nKirschblüten sind Rosa\nSchneeglöckchen sind Weiß\nAber unter all den Blumen der Welt\nBist du die, die mir am meisten gefällt."
+          ]
+        }
+      ],
+
+      // Das finale Gedicht für die Goldene Rose in der Mitte
+      goldeneRose: {
+        nummer: "Die Goldene Rose",
+        titel: "Endgedicht",
+        strophen: [
+          "Auch wenn ich nicht der beste bin beim Zeigen\nAuch wenn ich nicht der beste bin beim Perfekt sein\nAuch wenn ich manchmal streng bin\nKann ich nicht ohne dich.",
+          "Deine Abwesenheit ist wie ein Sommer ohne Sonne\nWie eine Wüste ohne Ende\nIch will sie halten, deine Hände",
+          "Wie lang dauert es noch bis ich mich zu dir wende\nDein schönes Lächeln zu mir nehme\nMeine Liebe dir gebe\nFür immer glücklich mit dir werde ❤️",
+          "Ich wünsche dir alles Gute zum Geburtstag mein Vlümchen"
+        ]
+      }
+    };
+  </script>
+
+  <!-- Container für schwebende Blütenblätter im Hintergrund (z-index: 1, hinter allen Karten) -->
+  <div id="petals-container" aria-hidden="true"></div>
+
+  <!-- Oberer Editorial-Header -->
+  <header class="relative z-10 w-full max-w-5xl mx-auto pt-6 sm:pt-10 px-4 sm:px-8">
+    <!-- Kopfzeile mit "Für Vanessa" und Musik-Schalter -->
+    <div class="flex items-center justify-between gap-2 border-y border-gold/40 py-2.5 text-xs sm:text-sm tracking-[0.2em] uppercase text-muted font-medium">
+      <span class="text-espresso font-semibold">Für Vanessa</span>
+      <button id="music-toggle" type="button" class="inline-flex items-center gap-2 hover:text-espresso transition-colors cursor-pointer normal-case tracking-normal text-xs sm:text-sm bg-cream/85 hover:bg-blush/50 border border-gold/35 rounded-full px-3.5 py-1">
+        <span id="music-icon">🎵</span>
+        <span id="music-label">Musik aus</span>
+      </button>
+    </div>
+
+    <!-- Haupttitel & Untertitel -->
+    <div class="text-center mt-8 sm:mt-10 max-w-2xl mx-auto">
+      <h1 class="font-serif text-3xl sm:text-5xl md:text-6xl font-medium tracking-tight text-espresso leading-[1.12]">
+        Ein Strauß für Vanchka, der niemals verwelkt
+      </h1>
+      <p class="mt-4 text-sm sm:text-base text-muted leading-relaxed font-light px-2">
+        Uns trennen viele Kilometer aber trotzdem habe ich Blumen für dich. Finde die 6 Blumen um zu entdecken was sich hinter ihnen versteckt.
+      </p>
+    </div>
+
+    <!-- Fortschrittszähler -->
+    <div class="mt-6 flex items-center justify-center">
+      <div class="inline-flex items-center gap-3 bg-white/85 backdrop-blur-sm border border-gold/35 rounded-full px-4 py-1.5 shadow-sm">
+        <span id="progress-text" class="text-xs sm:text-sm font-medium text-espresso">0 von 6 Blumen gefunden</span>
+        <div class="w-24 sm:w-32 h-1.5 bg-blush rounded-full overflow-hidden">
+          <div id="progress-bar" class="h-full bg-gradient-to-r from-rose to-gold transition-all duration-500 rounded-full" style="width: 0%"></div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Hauptbereich: Suchbild-Szene & Entstehender Geburtstagsstrauß -->
+  <main class="relative z-10 flex-1 w-full max-w-6xl mx-auto px-3 sm:px-6 my-6 sm:my-8">
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 lg:gap-8 items-center">
+
+      <!-- LINKE / OBERE KARTE: SUCHBILD (700 x 520) -->
+      <section class="lg:col-span-7 bg-white/80 backdrop-blur-md editorial-double-border rounded-3xl p-4 sm:p-6 shadow-sm">
+        <div class="flex items-center justify-between mb-3 px-1">
+          <span class="text-[11px] uppercase tracking-[0.2em] text-muted font-medium">I. Der geheime Garten</span>
+          <span id="scene-status" class="font-serif italic text-sm text-deepRose">Tippe auf die versteckten Blüten...</span>
+        </div>
+
+        <div class="w-full rounded-2xl overflow-hidden border border-gold/25 bg-gradient-to-b from-[#FBF4F2] to-[#F6E6E2]">
+          <svg id="search-scene-svg" viewBox="0 0 700 520" class="w-full h-auto block select-none" role="img" aria-label="Suchbild mit 6 versteckten Blumen">
+            <defs>
+              <linearGradient id="wallGrad" x1="0%" y1="0%" x2="0%" y2="100%">
+                <stop offset="0%" stop-color="#FDF7F5" />
+                <stop offset="100%" stop-color="#F7E6E3" />
+              </linearGradient>
+
+              <linearGradient id="tableGrad" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#EFE0DC" />
+                <stop offset="50%" stop-color="#F6ECE9" />
+                <stop offset="100%" stop-color="#E7D4CF" />
+              </linearGradient>
+
+              <linearGradient id="mirrorFrameGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#E6C88A" />
+                <stop offset="50%" stop-color="#C5A059" />
+                <stop offset="100%" stop-color="#9E7B36" />
+              </linearGradient>
+
+              <radialGradient id="mirrorGlassGrad" cx="35%" cy="30%" r="75%">
+                <stop offset="0%" stop-color="#FFFFFF" stop-opacity="0.9" />
+                <stop offset="65%" stop-color="#FCEEF1" stop-opacity="0.7" />
+                <stop offset="100%" stop-color="#F2D7DE" stop-opacity="0.85" />
+              </radialGradient>
+
+              <linearGradient id="sageLeaf" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#AEC0AC" />
+                <stop offset="100%" stop-color="#7B9179" />
+              </linearGradient>
+
+              <linearGradient id="oliveLeaf" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#96AA94" />
+                <stop offset="100%" stop-color="#657A63" />
+              </linearGradient>
+
+              <linearGradient id="perfumeGlass" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#FADCE4" stop-opacity="0.9" />
+                <stop offset="100%" stop-color="#E7A7B7" stop-opacity="0.85" />
+              </linearGradient>
+
+              <linearGradient id="ribbonPink" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#D98B9B" />
+                <stop offset="50%" stop-color="#F0B4C1" />
+                <stop offset="100%" stop-color="#C47082" />
+              </linearGradient>
+
+              <radialGradient id="peonyFill" cx="40%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#FCE9EE" />
+                <stop offset="60%" stop-color="#F2B4C3" />
+                <stop offset="100%" stop-color="#DA8598" />
+              </radialGradient>
+
+              <radialGradient id="roseFill" cx="35%" cy="30%" r="70%">
+                <stop offset="0%" stop-color="#E99AA9" />
+                <stop offset="60%" stop-color="#C56276" />
+                <stop offset="100%" stop-color="#993F52" />
+              </radialGradient>
+
+              <radialGradient id="blossomFill" cx="50%" cy="50%" r="55%">
+                <stop offset="0%" stop-color="#FFF8FA" />
+                <stop offset="70%" stop-color="#FAD5DF" />
+                <stop offset="100%" stop-color="#ECACC0" />
+              </radialGradient>
+
+              <linearGradient id="tulipFill" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#FBE8ED" />
+                <stop offset="55%" stop-color="#E7A3B3" />
+                <stop offset="100%" stop-color="#CC798C" />
+              </linearGradient>
+
+              <radialGradient id="anemoneFill" cx="50%" cy="50%" r="60%">
+                <stop offset="0%" stop-color="#FFF5F7" />
+                <stop offset="75%" stop-color="#F3CBD6" />
+                <stop offset="100%" stop-color="#DF9EB0" />
+              </radialGradient>
+
+              <radialGradient id="ranunculusFill" cx="40%" cy="40%" r="65%">
+                <stop offset="0%" stop-color="#FFF0F3" />
+                <stop offset="55%" stop-color="#F5BCC9" />
+                <stop offset="100%" stop-color="#DC8A9D" />
+              </radialGradient>
+            </defs>
+
+            <!-- WAND & ZIERLEISTEN -->
+            <rect width="700" height="520" fill="url(#wallGrad)" />
+            <rect x="28" y="24" width="644" height="350" rx="12" fill="none" stroke="#E4C8C1" stroke-width="1.5" />
+            <rect x="38" y="34" width="624" height="330" rx="8" fill="none" stroke="#C5A059" stroke-width="0.7" opacity="0.5" />
+
+            <!-- TISCH / MARMORPLATTE -->
+            <rect x="0" y="388" width="700" height="132" fill="url(#tableGrad)" />
+            <line x1="0" y1="388" x2="700" y2="388" stroke="#C5A059" stroke-width="1.5" opacity="0.6" />
+            <path d="M40,420 Q180,405 310,435 T620,415" fill="none" stroke="#FFFFFF" stroke-width="1.8" opacity="0.55" />
+            <path d="M90,475 Q260,455 440,485 T670,460" fill="none" stroke="#D9C1BB" stroke-width="1.2" opacity="0.5" />
+
+            <!-- GOLD-SPIEGEL IN DER MITTE -->
+            <g transform="translate(350, 215)">
+              <path d="M-45,172 L45,172 L25,148 L-25,148 Z" fill="url(#mirrorFrameGrad)" />
+              <rect x="-8" y="128" width="16" height="24" fill="url(#mirrorFrameGrad)" />
+              <ellipse cx="0" cy="-10" rx="118" ry="146" fill="url(#mirrorFrameGrad)" stroke="#8E6C2A" stroke-width="1.5" />
+              <ellipse cx="0" cy="-10" rx="106" ry="134" fill="url(#mirrorGlassGrad)" stroke="#FFF7E6" stroke-width="1.2" />
+              <line x1="-55" y1="-85" x2="35" y2="45" stroke="#FFFFFF" stroke-width="3" opacity="0.65" stroke-linecap="round" />
+              <line x1="-35" y1="-95" x2="48" y2="25" stroke="#FFFFFF" stroke-width="1.5" opacity="0.55" stroke-linecap="round" />
+              <g transform="translate(0, -158)">
+                <path d="M-4,0 C-34,-20 -50,6 -30,18 C-16,25 -6,10 -4,2 Z" fill="url(#ribbonPink)" />
+                <path d="M4,0 C34,-20 50,6 30,18 C16,25 6,10 4,2 Z" fill="url(#ribbonPink)" />
+                <path d="M-4,4 Q-16,32 -24,52 L-14,48 Q-6,28 -1,6 Z" fill="url(#ribbonPink)" />
+                <path d="M4,4 Q16,32 24,52 L14,48 Q6,28 1,6 Z" fill="url(#ribbonPink)" />
+                <circle r="6" fill="#C47082" />
+              </g>
+            </g>
+
+            <!-- RANKEN UM DEN SPIEGEL -->
+            <g opacity="0.92">
+              <path d="M238,295 Q205,210 232,120 Q245,85 275,65" fill="none" stroke="#7B9179" stroke-width="2.5" stroke-linecap="round" />
+              <ellipse cx="216" cy="245" rx="16" ry="8" transform="rotate(-35 216 245)" fill="url(#sageLeaf)" />
+              <ellipse cx="235" cy="215" rx="15" ry="7" transform="rotate(25 235 215)" fill="url(#oliveLeaf)" />
+              <ellipse cx="212" cy="175" rx="17" ry="8" transform="rotate(-45 212 175)" fill="url(#sageLeaf)" />
+              <ellipse cx="238" cy="142" rx="15" ry="7" transform="rotate(30 238 142)" fill="url(#oliveLeaf)" />
+              <ellipse cx="242" cy="95" rx="16" ry="8" transform="rotate(-25 242 95)" fill="url(#sageLeaf)" />
+
+              <path d="M462,295 Q495,210 468,120 Q455,85 425,65" fill="none" stroke="#7B9179" stroke-width="2.5" stroke-linecap="round" />
+              <ellipse cx="484" cy="245" rx="16" ry="8" transform="rotate(35 484 245)" fill="url(#sageLeaf)" />
+              <ellipse cx="465" cy="215" rx="15" ry="7" transform="rotate(-25 465 215)" fill="url(#oliveLeaf)" />
+              <ellipse cx="488" cy="175" rx="17" ry="8" transform="rotate(45 488 175)" fill="url(#sageLeaf)" />
+              <ellipse cx="462" cy="142" rx="15" ry="7" transform="rotate(-30 462 142)" fill="url(#oliveLeaf)" />
+              <ellipse cx="458" cy="95" rx="16" ry="8" transform="rotate(25 458 95)" fill="url(#sageLeaf)" />
+            </g>
+
+            <!-- BLUME 1: PFINGSTROSE (Links oben im Blätterwerk) -->
+            <g id="hide-peony" class="hidden-flower" data-flower-id="peony" transform="translate(226, 126) scale(0.68)">
+              <circle r="38" fill="transparent" />
+              <circle r="36" fill="url(#peonyFill)" />
+              <path d="M0,-30 C15,-30 26,-16 21,-3 C30,7 21,24 6,22 C-3,32 -22,25 -22,11 C-34,1 -25,-19 -11,-21 Z" fill="#F8C9D4" opacity="0.9" />
+              <circle r="12" fill="#FDECEF" />
+              <circle r="5" fill="#D88C9A" />
+            </g>
+            <ellipse cx="208" cy="134" rx="15" ry="7" transform="rotate(-25 208 134)" fill="url(#sageLeaf)" pointer-events="none" />
+
+            <!-- MAGAZIN-STAPEL LINKS UNTEN -->
+            <g transform="translate(55, 368)">
+              <rect x="0" y="34" width="165" height="22" rx="4" fill="#F8EFEA" stroke="#D5B9B1" stroke-width="1.2" />
+              <line x1="12" y1="45" x2="152" y2="45" stroke="#C5A059" stroke-width="1" />
+              <polygon points="12,34 155,34 172,14 28,14" fill="#F4D3DC" stroke="#D49AA9" stroke-width="1.2" />
+              <text x="95" y="27" text-anchor="middle" font-family="Cormorant Garamond, serif" font-style="italic" font-size="11" fill="#6E4752" letter-spacing="2">VOGUE PARIS</text>
+            </g>
+
+            <!-- VASE LINKS MIT ZWEIGEN -->
+            <g transform="translate(115, 295)">
+              <path d="M0,10 Q-25,-45 -45,-85" fill="none" stroke="#6F866D" stroke-width="2.2" />
+              <path d="M0,10 Q15,-55 30,-95" fill="none" stroke="#6F866D" stroke-width="2.2" />
+              <path d="M0,10 Q-5,-60 -10,-105" fill="none" stroke="#6F866D" stroke-width="2" />
+              <ellipse cx="-32" cy="-58" rx="16" ry="8" transform="rotate(-40 -32 -58)" fill="url(#sageLeaf)" />
+              <ellipse cx="-18" cy="-82" rx="15" ry="7" transform="rotate(-20 -18 -82)" fill="url(#oliveLeaf)" />
+              <ellipse cx="22" cy="-65" rx="16" ry="8" transform="rotate(35 22 -65)" fill="url(#sageLeaf)" />
+              <ellipse cx="12" cy="-88" rx="14" ry="7" transform="rotate(15 12 -88)" fill="url(#oliveLeaf)" />
+
+              <!-- BLUME 2: SAMTROSE (In der linken Zweig-Vase) -->
+              <g id="hide-rose" class="hidden-flower" data-flower-id="rose" transform="translate(-14, -68) scale(0.66)">
+                <circle r="35" fill="transparent" />
+                <circle r="32" fill="url(#roseFill)" />
+                <path d="M0,-24 C14,-24 24,-12 22,2 C20,16 8,24 -6,22 C-18,20 -26,6 -20,-8 C-14,-18 -6,-24 0,-24 Z" fill="none" stroke="#F6DCE2" stroke-width="1.6" opacity="0.8" />
+                <path d="M0,-14 C8,-14 14,-6 12,2 C10,10 2,14 -6,12 C-12,10 -16,2 -10,-6 Z" fill="none" stroke="#FDF8F6" stroke-width="1.5" opacity="0.9" />
+              </g>
+
+              <path d="M-16,5 L16,5 L12,18 C28,32 28,68 14,82 L-14,82 C-28,68 -28,32 -12,18 Z" fill="#FDF9F7" stroke="#D9C1BA" stroke-width="1.3" />
+              <path d="M-21,46 Q0,52 21,46" fill="none" stroke="#C5A059" stroke-width="1.2" opacity="0.75" />
+            </g>
+
+            <!-- BLUME 3: KIRSCHBLÜTE (Am Spiegel-Standfuß rechts) -->
+            <g id="hide-blossom" class="hidden-flower" data-flower-id="blossom" transform="translate(425, 342) scale(0.66)">
+              <circle r="35" fill="transparent" />
+              <g fill="url(#blossomFill)" stroke="#E3A5B5" stroke-width="1">
+                <path d="M0,0 C-11,-16 -13,-30 0,-34 C13,-30 11,-16 0,0 Z" transform="rotate(0)" />
+                <path d="M0,0 C-11,-16 -13,-30 0,-34 C13,-30 11,-16 0,0 Z" transform="rotate(72)" />
+                <path d="M0,0 C-11,-16 -13,-30 0,-34 C13,-30 11,-16 0,0 Z" transform="rotate(144)" />
+                <path d="M0,0 C-11,-16 -13,-30 0,-34 C13,-30 11,-16 0,0 Z" transform="rotate(216)" />
+                <path d="M0,0 C-11,-16 -13,-30 0,-34 C13,-30 11,-16 0,0 Z" transform="rotate(288)" />
+              </g>
+              <circle r="6" fill="#D88C9A" />
+              <circle r="2.5" fill="#C5A059" />
+            </g>
+
+            <!-- PARFÜMFLAKON & SCHMUCKSCHALE RECHTS -->
+            <g transform="translate(530, 325)">
+              <ellipse cx="45" cy="82" rx="52" ry="12" fill="#E8CE96" stroke="#B58E43" stroke-width="1.2" />
+              <ellipse cx="45" cy="80" rx="44" ry="8" fill="#FFF8EA" />
+              <circle cx="28" cy="80" r="3" fill="#FFFFFF" stroke="#D8C8C0" stroke-width="0.6" />
+              <circle cx="35" cy="82" r="3" fill="#FFFFFF" stroke="#D8C8C0" stroke-width="0.6" />
+              <circle cx="43" cy="83" r="3" fill="#FFFFFF" stroke="#D8C8C0" stroke-width="0.6" />
+              <circle cx="51" cy="82" r="3" fill="#FFFFFF" stroke="#D8C8C0" stroke-width="0.6" />
+              <circle cx="59" cy="80" r="3" fill="#FFFFFF" stroke="#D8C8C0" stroke-width="0.6" />
+
+              <rect x="-28" y="18" width="52" height="62" rx="10" fill="url(#perfumeGlass)" stroke="#C98899" stroke-width="1.2" />
+              <rect x="-20" y="26" width="36" height="46" rx="6" fill="#FFF9FA" opacity="0.65" />
+              <text x="-2" y="52" text-anchor="middle" font-family="Cormorant Garamond, serif" font-size="9" fill="#6E4752" letter-spacing="1.5">EAU DE</text>
+              <text x="-2" y="62" text-anchor="middle" font-family="Cormorant Garamond, serif" font-style="italic" font-size="10" fill="#B86676">Amour</text>
+              <rect x="-10" y="6" width="16" height="12" rx="2" fill="url(#mirrorFrameGrad)" />
+              <circle cx="-2" cy="-3" r="8" fill="#E6C88A" stroke="#9E7B36" stroke-width="1" />
+              <path d="M6,11 Q24,11 28,22" fill="none" stroke="#C5A059" stroke-width="1.5" />
+              <ellipse cx="32" cy="29" rx="10" ry="13" transform="rotate(-15 32 29)" fill="#F3B8C6" stroke="#C97C8E" stroke-width="1" />
+            </g>
+
+            <!-- BLUME 4: PASTELLTULPE (Hinter dem Parfümflakon) -->
+            <g id="hide-tulip" class="hidden-flower" data-flower-id="tulip" transform="translate(572, 304) rotate(18) scale(0.68)">
+              <circle r="34" fill="transparent" />
+              <path d="M0,18 L0,58" stroke="#6F866D" stroke-width="2.5" />
+              <path d="M-20,-8 C-20,-28 -10,-36 0,-38 C10,-36 20,-28 20,-8 C20,12 12,20 0,20 C-12,20 -20,12 -20,-8 Z" fill="url(#tulipFill)" stroke="#C87588" stroke-width="1" />
+              <path d="M-10,-32 C-3,-24 0,-10 0,18" fill="none" stroke="#FDF8F6" stroke-width="1.2" opacity="0.7" />
+              <path d="M10,-32 C3,-24 0,-10 0,18" fill="none" stroke="#FDF8F6" stroke-width="1.2" opacity="0.7" />
+            </g>
+
+            <!-- UMSCHLAG VORNE LINKS -->
+            <g transform="translate(155, 428) rotate(-4)">
+              <rect x="0" y="0" width="112" height="68" rx="6" fill="#FFFDFB" stroke="#D9C1BA" stroke-width="1.2" />
+              <polyline points="2,2 56,38 110,2" fill="none" stroke="#DFC8C1" stroke-width="1.2" />
+              <circle cx="56" cy="36" r="11" fill="#D88C9A" stroke="#B86676" stroke-width="1" />
+              <text x="56" y="39.5" text-anchor="middle" font-family="Cormorant Garamond, serif" font-style="italic" font-size="11" fill="#FFF8F6">V</text>
+            </g>
+
+            <!-- BLUME 5: ANEMONE (Rechts an der Spiegel-Ranke) -->
+            <g id="hide-anemone" class="hidden-flower" data-flower-id="anemone" transform="translate(476, 178) scale(0.65)">
+              <circle r="35" fill="transparent" />
+              <g fill="url(#anemoneFill)" stroke="#D998AA" stroke-width="1">
+                <ellipse cx="0" cy="-18" rx="11" ry="17" transform="rotate(0)" />
+                <ellipse cx="0" cy="-18" rx="11" ry="17" transform="rotate(60)" />
+                <ellipse cx="0" cy="-18" rx="11" ry="17" transform="rotate(120)" />
+                <ellipse cx="0" cy="-18" rx="11" ry="17" transform="rotate(180)" />
+                <ellipse cx="0" cy="-18" rx="11" ry="17" transform="rotate(240)" />
+                <ellipse cx="0" cy="-18" rx="11" ry="17" transform="rotate(300)" />
+              </g>
+              <circle r="8" fill="#4A353B" />
+              <circle r="4" fill="#C5A059" />
+            </g>
+
+            <!-- TEETASSE VORNE RECHTS -->
+            <g transform="translate(430, 445)">
+              <ellipse cx="0" cy="24" rx="46" ry="10" fill="#FFFFFF" stroke="#D9C1BA" stroke-width="1.2" />
+              <ellipse cx="0" cy="23" rx="34" ry="6" fill="none" stroke="#C5A059" stroke-width="0.9" opacity="0.75" />
+              <path d="M24,2 C38,0 38,16 22,16" fill="none" stroke="#D9C1BA" stroke-width="3" stroke-linecap="round" />
+              <path d="M-26,-6 L26,-6 L20,16 C18,22 -18,22 -20,16 Z" fill="#FFFDFB" stroke="#D9C1BA" stroke-width="1.2" />
+              <line x1="-24" y1="-2" x2="24" y2="-2" stroke="#C5A059" stroke-width="1" />
+              <path d="M-6,-14 Q-12,-24 -4,-34" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" opacity="0.75" />
+              <path d="M6,-12 Q12,-22 4,-32" fill="none" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" opacity="0.75" />
+            </g>
+
+            <!-- BLUME 6: RANUNKEL (Vorne auf dem Tisch) -->
+            <g id="hide-ranunculus" class="hidden-flower" data-flower-id="ranunculus" transform="translate(310, 456) scale(0.66)">
+              <circle r="34" fill="transparent" />
+              <circle r="30" fill="url(#ranunculusFill)" />
+              <circle r="22" fill="none" stroke="#FFF4F6" stroke-width="1.4" stroke-dasharray="10 4" />
+              <circle r="15" fill="none" stroke="#E598AA" stroke-width="1.4" stroke-dasharray="8 3" />
+              <circle r="8" fill="#FDECEF" />
+              <circle r="3.5" fill="#C5A059" />
+            </g>
+            <ellipse cx="284" cy="466" rx="14" ry="6" transform="rotate(-18 284 466)" fill="url(#sageLeaf)" pointer-events="none" />
+          </svg>
+        </div>
+      </section>
+
+      <!-- RECHTE / UNTERE KARTE: GEBURTSTAGSSTRAUSS (460 x 510) -->
+      <section class="lg:col-span-5 bg-white/80 backdrop-blur-md editorial-double-border rounded-3xl p-4 sm:p-6 shadow-sm flex flex-col justify-between">
+        <div class="flex items-center justify-between mb-2 px-1">
+          <span class="text-[11px] uppercase tracking-[0.2em] text-muted font-medium">II. Dein Geburtstagsstrauß</span>
+          <span id="bouquet-badge" class="text-[11px] uppercase tracking-wider text-deepRose font-medium">0 / 6 Blüten</span>
+        </div>
+
+        <div class="w-full max-w-[360px] mx-auto my-auto">
+          <svg id="bouquet-svg" viewBox="0 0 460 510" class="w-full h-auto block select-none" role="img" aria-label="Dein entstehender digitaler Blumenstrauß">
+            <defs>
+              <linearGradient id="wrapPaper" x1="0%" y1="0%" x2="100%" y2="100%">
+                <stop offset="0%" stop-color="#FBF3F0" />
+                <stop offset="50%" stop-color="#F3E2DD" />
+                <stop offset="100%" stop-color="#E6CEC7" />
+              </linearGradient>
+
+              <linearGradient id="bouquetRibbon" x1="0%" y1="0%" x2="100%" y2="0%">
+                <stop offset="0%" stop-color="#C97384" />
+                <stop offset="50%" stop-color="#E49AA8" />
+                <stop offset="100%" stop-color="#B85D70" />
+              </linearGradient>
+
+              <radialGradient id="royalGoldGrad" cx="35%" cy="35%" r="65%">
+                <stop offset="0%" stop-color="#FFF7E2" />
+                <stop offset="45%" stop-color="#E6C682" />
+                <stop offset="85%" stop-color="#C5A059" />
+                <stop offset="100%" stop-color="#9E7B36" />
+              </radialGradient>
+            </defs>
+
+            <!-- HINTERGRUNDKREIS -->
+            <circle cx="230" cy="215" r="165" fill="#F6DCE2" opacity="0.28" />
+            <circle cx="230" cy="215" r="142" fill="none" stroke="#C5A059" stroke-width="0.8" stroke-dasharray="4 6" opacity="0.55" />
+
+            <!-- HINTERES GESCHENKPAPIER -->
+            <polygon points="230,75 105,210 185,405 275,405 355,210" fill="url(#wrapPaper)" stroke="#D9BDB5" stroke-width="1.2" />
+            <polygon points="230,92 125,215 195,400 265,400 335,215" fill="#FDF8F6" opacity="0.65" />
+
+            <!-- BLATTWERK -->
+            <g opacity="0.9">
+              <path d="M200,320 Q135,240 105,165" fill="none" stroke="#768C74" stroke-width="2.2" stroke-linecap="round" />
+              <ellipse cx="115" cy="182" rx="15" ry="7.5" transform="rotate(-35 115 182)" fill="url(#sageLeaf)" />
+              <ellipse cx="134" cy="210" rx="16" ry="8" transform="rotate(-20 134 210)" fill="url(#sageLeaf)" />
+
+              <path d="M260,320 Q325,240 355,165" fill="none" stroke="#768C74" stroke-width="2.2" stroke-linecap="round" />
+              <ellipse cx="345" cy="182" rx="15" ry="7.5" transform="rotate(35 345 182)" fill="url(#sageLeaf)" />
+              <ellipse cx="326" cy="210" rx="16" ry="8" transform="rotate(20 326 210)" fill="url(#sageLeaf)" />
+
+              <path d="M230,300 Q225,180 215,105" fill="none" stroke="#768C74" stroke-width="2" />
+              <ellipse cx="212" cy="118" rx="13" ry="6.5" transform="rotate(-55 212 118)" fill="url(#oliveLeaf)" />
+              <path d="M230,300 Q240,180 250,110" fill="none" stroke="#768C74" stroke-width="2" />
+              <ellipse cx="252" cy="122" rx="13" ry="6.5" transform="rotate(55 252 122)" fill="url(#oliveLeaf)" />
+            </g>
+
+            <!-- STIELE -->
+            <g stroke="#6D836B" stroke-width="2.8" stroke-linecap="round" opacity="0.8">
+              <line x1="162" y1="168" x2="224" y2="455" />
+              <line x1="298" y1="168" x2="236" y2="455" />
+              <line x1="230" y1="128" x2="230" y2="462" />
+              <line x1="148" y1="242" x2="220" y2="455" />
+              <line x1="312" y1="242" x2="240" y2="455" />
+              <line x1="230" y1="272" x2="230" y2="465" />
+            </g>
+
+            <!-- VORDERES GESCHENKPAPIER -->
+            <polygon points="130,275 230,325 268,420 192,420" fill="url(#wrapPaper)" stroke="#D4B5AC" stroke-width="1.2" />
+            <polygon points="330,275 230,325 192,420 268,420" fill="#F6E6E1" stroke="#D4B5AC" stroke-width="1.2" />
+            <line x1="130" y1="275" x2="230" y2="325" stroke="#C5A059" stroke-width="1.1" opacity="0.7" />
+            <line x1="330" y1="275" x2="230" y2="325" stroke="#C5A059" stroke-width="1.1" opacity="0.7" />
+
+            <!-- SCHLEIFE AM STRAUSS -->
+            <g transform="translate(230, 352)">
+              <path d="M-5,5 Q-25,42 -38,85 L-26,80 L-22,90 Q-10,48 -2,8 Z" fill="url(#bouquetRibbon)" />
+              <path d="M5,5 Q25,42 38,85 L26,80 L22,90 Q10,48 2,8 Z" fill="url(#bouquetRibbon)" />
+              <path d="M-3,0 C-36,-22 -54,6 -33,19 C-18,27 -6,11 -3,3 Z" fill="url(#bouquetRibbon)" stroke="#A84F62" stroke-width="0.7" />
+              <path d="M3,0 C36,-22 54,6 33,19 C18,27 6,11 3,3 Z" fill="url(#bouquetRibbon)" stroke="#A84F62" stroke-width="0.7" />
+              <rect x="-7" y="-5" width="14" height="13" rx="4" fill="#B85D70" stroke="#F6DCE2" stroke-width="0.7" />
+            </g>
+
+            <!-- DEZENTE SILHOUETTEN DER 6 BLÜTENPOSITIONEN -->
+            <g fill="none" stroke="#D88C9A" stroke-width="1" stroke-dasharray="3 3" opacity="0.45">
+              <circle cx="162" cy="168" r="28" />
+              <circle cx="298" cy="168" r="28" />
+              <circle cx="230" cy="128" r="24" />
+              <circle cx="148" cy="242" r="25" />
+              <circle cx="312" cy="242" r="25" />
+              <circle cx="230" cy="272" r="25" />
+            </g>
+
+            <!-- 1. PFINGSTROSE OBEN LINKS (162, 168) -->
+            <g id="bouquet-peony" class="bouquet-flower locked" data-flower-id="peony" transform="translate(162, 168)">
+              <circle r="34" fill="url(#peonyFill)" />
+              <path d="M0,-29 C14,-29 25,-15 20,-3 C29,6 20,23 6,21 C-3,30 -21,24 -21,11 C-32,1 -24,-18 -11,-20 Z" fill="#F8C9D4" opacity="0.9" />
+              <circle r="11" fill="#FDECEF" />
+              <circle r="4.5" fill="#D88C9A" />
+            </g>
+
+            <!-- 2. SAMTROSE OBEN RECHTS (298, 168) -->
+            <g id="bouquet-rose" class="bouquet-flower locked" data-flower-id="rose" transform="translate(298, 168)">
+              <circle r="31" fill="url(#roseFill)" />
+              <path d="M0,-24 C14,-24 24,-12 22,2 C20,16 8,24 -6,22 C-18,20 -26,6 -20,-8 C-14,-18 -6,-24 0,-24 Z" fill="none" stroke="#F6DCE2" stroke-width="1.5" opacity="0.8" />
+              <path d="M0,-14 C8,-14 14,-6 12,2 C10,10 2,14 -6,12 C-12,10 -16,2 -10,-6 Z" fill="none" stroke="#FDF8F6" stroke-width="1.4" opacity="0.9" />
+            </g>
+
+            <!-- 3. KIRSCHBLÜTE OBEN MITTE (230, 128) -->
+            <g id="bouquet-blossom" class="bouquet-flower locked" data-flower-id="blossom" transform="translate(230, 128)">
+              <g fill="url(#blossomFill)" stroke="#E3A5B5" stroke-width="1">
+                <path d="M0,0 C-10,-15 -12,-28 0,-32 C12,-28 10,-15 0,0 Z" transform="rotate(0)" />
+                <path d="M0,0 C-10,-15 -12,-28 0,-32 C12,-28 10,-15 0,0 Z" transform="rotate(72)" />
+                <path d="M0,0 C-10,-15 -12,-28 0,-32 C12,-28 10,-15 0,0 Z" transform="rotate(144)" />
+                <path d="M0,0 C-10,-15 -12,-28 0,-32 C12,-28 10,-15 0,0 Z" transform="rotate(216)" />
+                <path d="M0,0 C-10,-15 -12,-28 0,-32 C12,-28 10,-15 0,0 Z" transform="rotate(288)" />
+              </g>
+              <circle r="6" fill="#D88C9A" />
+              <circle r="2.5" fill="#C5A059" />
+            </g>
+
+            <!-- 4. PASTELLTULPE LINKS UNTEN (148, 242) -->
+            <g id="bouquet-tulip" class="bouquet-flower locked" data-flower-id="tulip" transform="translate(148, 242) rotate(-14)">
+              <path d="M-20,-8 C-20,-26 -10,-34 0,-36 C10,-34 20,-26 20,-8 C20,12 12,20 0,20 C-12,20 -20,12 -20,-8 Z" fill="url(#tulipFill)" stroke="#C87588" stroke-width="1" />
+              <path d="M-10,-30 C-3,-22 0,-10 0,18" fill="none" stroke="#FDF8F6" stroke-width="1.2" opacity="0.75" />
+              <path d="M10,-30 C3,-22 0,-10 0,18" fill="none" stroke="#FDF8F6" stroke-width="1.2" opacity="0.75" />
+            </g>
+
+            <!-- 5. ANEMONE RECHTS UNTEN (312, 242) -->
+            <g id="bouquet-anemone" class="bouquet-flower locked" data-flower-id="anemone" transform="translate(312, 242)">
+              <g fill="url(#anemoneFill)" stroke="#D998AA" stroke-width="1">
+                <ellipse cx="0" cy="-16" rx="10" ry="15" transform="rotate(0)" />
+                <ellipse cx="0" cy="-16" rx="10" ry="15" transform="rotate(60)" />
+                <ellipse cx="0" cy="-16" rx="10" ry="15" transform="rotate(120)" />
+                <ellipse cx="0" cy="-16" rx="10" ry="15" transform="rotate(180)" />
+                <ellipse cx="0" cy="-16" rx="10" ry="15" transform="rotate(240)" />
+                <ellipse cx="0" cy="-16" rx="10" ry="15" transform="rotate(300)" />
+              </g>
+              <circle r="7.5" fill="#4A353B" />
+              <circle r="3.5" fill="#C5A059" />
+            </g>
+
+            <!-- 6. RANUNKEL UNTEN MITTE (230, 272) -->
+            <g id="bouquet-ranunculus" class="bouquet-flower locked" data-flower-id="ranunculus" transform="translate(230, 272)">
+              <circle r="29" fill="url(#ranunculusFill)" />
+              <circle r="21" fill="none" stroke="#FFF4F6" stroke-width="1.4" stroke-dasharray="10 4" />
+              <circle r="14" fill="none" stroke="#E598AA" stroke-width="1.4" stroke-dasharray="8 3" />
+              <circle r="7.5" fill="#FDECEF" />
+              <circle r="3.2" fill="#C5A059" />
+            </g>
+
+            <!-- GOLDENE ROSE IN DER MITTE (230, 205) – ERSCHEINT BEI 6 VON 6 -->
+            <g id="bouquet-royal" class="opacity-0 pointer-events-none transition-opacity duration-700" transform="translate(230, 205)">
+              <circle r="44" fill="none" stroke="#C5A059" stroke-width="1" stroke-dasharray="3 4" opacity="0.9" />
+              <circle r="36" fill="url(#royalGoldGrad)" stroke="#FDF8F6" stroke-width="1.5" />
+              <path d="M0,-28 C15,-28 26,-15 23,2 C20,16 8,26 -6,23 C-21,20 -28,5 -21,-10 C-16,-21 -6,-28 0,-28 Z" fill="none" stroke="#FFF9EB" stroke-width="1.5" opacity="0.9" />
+              <path d="M0,-18 C10,-18 16,-8 15,2 C13,12 3,16 -6,15 C-15,13 -20,2 -13,-8 C-10,-13 -3,-18 0,-18 Z" fill="none" stroke="#FFF9EB" stroke-width="1.4" opacity="0.95" />
+              <circle r="9" fill="#B58938" />
+              <circle r="4" fill="#FFF9EB" />
+            </g>
+          </svg>
+        </div>
+
+        <p id="bouquet-footer-hint" class="text-center text-xs sm:text-sm text-muted italic font-serif mt-2">
+          Jede gefundene Blume erscheint in deinem Strauß und lässt sich jederzeit erneut anklicken.
+        </p>
+      </section>
+
+    </div>
+  </main>
+
+  <!-- Fußzeile -->
+  <footer class="relative z-10 text-center pb-6 pt-2 px-4 text-xs text-muted/80 font-serif italic">
+    Ein Strauß, der niemals verwelkt &bull; Für Vanchka
+  </footer>
+
+  <!-- ===================================================================== -->
+  <!-- GEDICHTKARTE (MODAL)                                                  -->
+  <!-- ===================================================================== -->
+  <div id="card-modal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-espresso/45 backdrop-blur-sm modal-backdrop opacity-0" role="dialog" aria-modal="true" aria-labelledby="modal-title">
+    <div id="card-modal-box" class="relative w-full max-w-lg bg-ivory editorial-double-border rounded-2xl p-6 sm:p-10 shadow-2xl transform scale-95 opacity-0 modal-card max-h-[90vh] overflow-y-auto">
+
+      <button id="modal-close-x" type="button" class="absolute top-4 right-4 w-9 h-9 rounded-full flex items-center justify-center text-muted hover:text-espresso hover:bg-blush/50 transition-colors cursor-pointer" aria-label="Karte schließen">
+        ✕
+      </button>
+
+      <div class="text-center">
+        <span id="modal-meta" class="inline-block text-[11px] uppercase tracking-[0.22em] text-deepRose font-medium mb-2">
+          Blume 01
+        </span>
+        <div class="w-10 h-[1px] bg-gold/60 mx-auto mb-4"></div>
+
+        <h2 id="modal-title" class="font-serif text-2xl sm:text-3xl font-semibold text-espresso leading-snug">
+          Titel
+        </h2>
+      </div>
+
+      <div id="modal-body" class="mt-6 text-sm sm:text-[15.5px] text-espresso/95 leading-[1.75] space-y-4 font-normal text-center">
+      </div>
+
+      <div class="mt-8 flex justify-center">
+        <button id="modal-continue-btn" type="button" class="px-7 py-2.5 rounded-full bg-espresso text-ivory text-xs uppercase tracking-[0.18em] font-medium hover:bg-deepRose transition-colors shadow-sm cursor-pointer">
+          Weiter zum Strauß
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- FINALE: GROSSER STRAUSS & VERWANDLUNG IN DAS ECHTE STRAUSS-BILD       -->
+  <!-- ===================================================================== -->
+  <div id="finale-overlay" class="fixed inset-0 z-50 hidden items-center justify-center p-4 sm:p-6 bg-espresso/55 backdrop-blur-md opacity-0 transition-opacity duration-700" role="dialog" aria-modal="true" aria-label="Dein Geburtstagsstrauß">
+    <div class="relative w-full max-w-2xl bg-ivory editorial-double-border rounded-3xl p-5 sm:p-8 shadow-2xl text-center overflow-hidden">
+      <button id="finale-close-btn" type="button" class="absolute top-4 right-4 z-20 w-9 h-9 rounded-full flex items-center justify-center text-muted hover:text-espresso hover:bg-blush/60 transition-colors cursor-pointer" aria-label="Ansicht schließen">
+        ✕
+      </button>
+
+      <span class="inline-block text-[11px] uppercase tracking-[0.22em] text-deepRose font-medium">
+        Für Vanessa &bull; Alles Gute zum Geburtstag
+      </span>
+      <h2 class="font-serif text-2xl sm:text-4xl font-semibold text-espresso mt-1">
+        Ein Strauß, der niemals verwelkt
+      </h2>
+
+      <!-- Bühne für langsame Überblendung: SVG-Strauß -> Echtes Strauß-Foto (strauss.jpg) -->
+      <div class="relative w-full max-w-[520px] aspect-[4/5] mx-auto my-5 rounded-2xl overflow-hidden border border-gold/35 bg-[#F5F4F2] shadow-inner">
+        <!-- Schicht 1: Großer illustrierter Strauß (blendet sanft aus) -->
+        <div id="finale-svg-stage" class="absolute inset-0 flex items-center justify-center p-3 bouquet-morph-svg opacity-100 scale-100">
+        </div>
+
+        <!-- Schicht 2: Echtes Foto des Blumenstraußes (strauss.jpg + künstlerischer Canvas-Fallback) -->
+        <div id="finale-photo-stage" class="absolute inset-0 bouquet-morph-photo opacity-0 scale-95">
+          <img
+            id="finale-real-photo"
+            src="strauss.jpg"
+            alt="Rosa Pfingstrosen, Rosen und Ranunkeln in Kraftpapier mit rosa Schleife"
+            class="w-full h-full object-cover"
+          />
+        </div>
+      </div>
+
+      <p class="font-serif italic text-lg sm:text-xl text-deepRose">
+        Ich wünsche dir alles Gute zum Geburtstag mein Vlümchen ❤️
+      </p>
+
+      <div class="mt-5 flex justify-center">
+        <button id="replay-confetti-btn" type="button" class="px-6 py-2 rounded-full bg-cream hover:bg-blush/60 border border-gold/40 text-espresso text-xs uppercase tracking-[0.16em] font-medium transition-colors cursor-pointer">
+          Blütenblätter regnen lassen ✨
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast-Nachricht -->
+  <div id="toast-message" class="fixed bottom-6 left-1/2 -translate-x-1/2 z-50 pointer-events-none opacity-0 transition-all duration-300 bg-espresso text-ivory text-xs sm:text-sm px-5 py-3 rounded-full shadow-lg border border-gold/40 text-center max-w-[90vw]">
+  </div>
+
+  <!-- ===================================================================== -->
+  <!-- LOGIK: SUCHBILD, STRAUSS, GEDICHTE, KONFETTI & MUSIK                  -->
+  <!-- ===================================================================== -->
+  <script>
+    document.addEventListener('DOMContentLoaded', () => {
+      const foundFlowers = new Set();
+      const totalFlowers = CONFIG.blumenDaten.length;
+      let royalAutoOpened = false;
+      let currentModalIsFinal = false;
+
+      // -------------------------------------------------------------------
+      // 1. Hintergrundmusik: Primär eigene MP3 (musik.mp3), Fallback Web Audio
+      // -------------------------------------------------------------------
+      const bgAudio = document.getElementById('bg-music');
+      const musicBtn = document.getElementById('music-toggle');
+      const musicLabel = document.getElementById('music-label');
+
+      let musicPlaying = false;
+      let usingFallbackSynth = false;
+      let audioCtx = null;
+      let musicTimer = null;
+      let stepIndex = 0;
+
+      const melodyPattern = [
+        { freq: 174.61, dur: 2.2, gain: 0.045 },
+        { freq: 261.63, dur: 1.5, gain: 0.035 },
+        { freq: 329.63, dur: 1.4, gain: 0.04 },
+        { freq: 440.00, dur: 1.8, gain: 0.05 },
+        { freq: 146.83, dur: 2.2, gain: 0.045 },
+        { freq: 220.00, dur: 1.5, gain: 0.035 },
+        { freq: 261.63, dur: 1.4, gain: 0.04 },
+        { freq: 349.23, dur: 1.8, gain: 0.05 },
+        { freq: 233.08, dur: 2.2, gain: 0.045 },
+        { freq: 293.66, dur: 1.5, gain: 0.035 },
+        { freq: 349.23, dur: 1.4, gain: 0.04 },
+        { freq: 440.00, dur: 1.8, gain: 0.05 },
+        { freq: 130.81, dur: 2.2, gain: 0.045 },
+        { freq: 196.00, dur: 1.5, gain: 0.035 },
+        { freq: 329.63, dur: 1.4, gain: 0.04 },
+        { freq: 392.00, dur: 1.8, gain: 0.045 }
+      ];
+
+      function playFallbackNote(freq, duration, peakGain) {
+        if (!audioCtx || !musicPlaying || !usingFallbackSynth) return;
+        try {
+          const now = audioCtx.currentTime;
+          const osc1 = audioCtx.createOscillator();
+          const osc2 = audioCtx.createOscillator();
+          const filter = audioCtx.createBiquadFilter();
+          const env = audioCtx.createGain();
+
+          osc1.type = 'sine';
+          osc1.frequency.setValueAtTime(freq, now);
+          osc2.type = 'triangle';
+          osc2.frequency.setValueAtTime(freq * 2, now);
+
+          const overtoneGain = audioCtx.createGain();
+          overtoneGain.gain.setValueAtTime(0.14, now);
+
+          filter.type = 'lowpass';
+          filter.frequency.setValueAtTime(1150, now);
+          filter.frequency.exponentialRampToValueAtTime(420, now + duration);
+
+          env.gain.setValueAtTime(0.0001, now);
+          env.gain.linearRampToValueAtTime(peakGain, now + 0.04);
+          env.gain.exponentialRampToValueAtTime(0.0001, now + duration);
+
+          osc1.connect(filter);
+          osc2.connect(overtoneGain);
+          overtoneGain.connect(filter);
+          filter.connect(env);
+          env.connect(audioCtx.destination);
+
+          osc1.start(now);
+          osc2.start(now);
+          osc1.stop(now + duration + 0.05);
+          osc2.stop(now + duration + 0.05);
+        } catch (err) {}
+      }
+
+      function startFallbackSynth() {
+        try {
+          if (!audioCtx) {
+            const AudioContextClass = window.AudioContext || window.webkitAudioContext;
+            audioCtx = new AudioContextClass();
+          }
+          if (audioCtx.state === 'suspended') {
+            audioCtx.resume();
+          }
+          usingFallbackSynth = true;
+          musicPlaying = true;
+          musicLabel.textContent = "Musik an";
+
+          const tick = () => {
+            if (!musicPlaying || !usingFallbackSynth) return;
+            const note = melodyPattern[stepIndex % melodyPattern.length];
+            playFallbackNote(note.freq, note.dur, note.gain);
+            stepIndex += 1;
+            musicTimer = setTimeout(tick, 920);
+          };
+          tick();
+        } catch (err) {}
+      }
+
+      function startMusic() {
+        if (musicPlaying) return;
+        bgAudio.volume = 0.65;
+        const playPromise = bgAudio.play();
+
+        if (playPromise !== undefined) {
+          playPromise.then(() => {
+            usingFallbackSynth = false;
+            musicPlaying = true;
+            musicLabel.textContent = "Musik an";
+          }).catch(() => {
+            // Falls musik.mp3 noch nicht im Ordner liegt, startet automatisch die sanfte Klavier-Melodie
+            startFallbackSynth();
+          });
+        } else {
+          startFallbackSynth();
+        }
+      }
+
+      function stopMusic() {
+        musicPlaying = false;
+        musicLabel.textContent = "Musik aus";
+        bgAudio.pause();
+        if (musicTimer) {
+          clearTimeout(musicTimer);
+          musicTimer = null;
+        }
+      }
+
+      musicBtn.addEventListener('click', () => {
+        if (musicPlaying) {
+          stopMusic();
+        } else {
+          startMusic();
+        }
+      });
+
+      // -------------------------------------------------------------------
+      // 2. Dichter Hintergrund-Blütenregen bis ganz nach unten (hinter Karten)
+      // -------------------------------------------------------------------
+      const petalsContainer = document.getElementById('petals-container');
+      const petalColors = ['#F6DCE2', '#EBB8C5', '#FADCE3', '#E5D1A4', '#F3C1CE', '#DF99AA'];
+
+      for (let i = 0; i < 68; i++) {
+        const petal = document.createElement('div');
+        petal.className = 'petal';
+        const size = 10 + Math.random() * 14;
+        const isMiniBlossom = i % 5 === 0;
+        const color = petalColors[i % petalColors.length];
+
+        petal.style.left = `${Math.random() * 100}vw`;
+        petal.style.animationDuration = `${11 + Math.random() * 13}s`;
+        petal.style.animationDelay = `${Math.random() * -24}s`;
+
+        if (isMiniBlossom) {
+          petal.innerHTML = `
+            <svg width="${size + 4}" height="${size + 4}" viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="6" r="4" fill="${color}" opacity="0.72"/>
+              <circle cx="17.5" cy="10.5" r="4" fill="${color}" opacity="0.72"/>
+              <circle cx="15.5" cy="17" r="4" fill="${color}" opacity="0.72"/>
+              <circle cx="8.5" cy="17" r="4" fill="${color}" opacity="0.72"/>
+              <circle cx="6.5" cy="10.5" r="4" fill="${color}" opacity="0.72"/>
+              <circle cx="12" cy="12" r="2.2" fill="#C5A059" opacity="0.8"/>
+            </svg>
+          `;
+        } else {
+          petal.innerHTML = `
+            <svg width="${size}" height="${size}" viewBox="0 0 24 24" fill="none">
+              <path d="M12 2C7 7 4 13 8 19C11 23 17 21 19 16C21 11 17 6 12 2Z" fill="${color}" opacity="0.78"/>
+            </svg>
+          `;
+        }
+        petalsContainer.appendChild(petal);
+      }
+
+      // -------------------------------------------------------------------
+      // 3. Fallback-Renderer für das echte Blumenstrauß-Bild (falls strauss.jpg fehlt)
+      // -------------------------------------------------------------------
+      const realPhotoImg = document.getElementById('finale-real-photo');
+      realPhotoImg.addEventListener('error', () => {
+        // Erzeugt ein hochauflösendes Aquarell/Studio-Bouquet im Stil des Fotos (Pfingstrosen, Rosen, Ranunkeln, Eukalyptus, Kraftpapier & rosa Band)
+        const canvas = document.createElement('canvas');
+        canvas.width = 750;
+        canvas.height = 1000;
+        const ctx = canvas.getContext('2d');
+
+        // Studio-Hintergrund
+        const bgGrad = ctx.createRadialGradient(375, 420, 60, 375, 500, 620);
+        bgGrad.addColorStop(0, '#FAF8F6');
+        bgGrad.addColorStop(1, '#EAE6E1');
+        ctx.fillStyle = bgGrad;
+        ctx.fillRect(0, 0, 750, 1000);
+
+        // Kraftpapier-Umhüllung hinten
+        ctx.fillStyle = '#E5D3B8';
+        ctx.beginPath();
+        ctx.moveTo(140, 290);
+        ctx.lineTo(375, 195);
+        ctx.lineTo(610, 290);
+        ctx.lineTo(485, 890);
+        ctx.lineTo(265, 890);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#EFE0C9';
+        ctx.beginPath();
+        ctx.moveTo(100, 380);
+        ctx.lineTo(375, 250);
+        ctx.lineTo(650, 380);
+        ctx.lineTo(465, 910);
+        ctx.lineTo(285, 910);
+        ctx.closePath();
+        ctx.fill();
+
+        // Eukalyptus-Blätter
+        const drawEucalyptus = (x, y, angle, scale) => {
+          ctx.save();
+          ctx.translate(x, y);
+          ctx.rotate(angle);
+          ctx.scale(scale, scale);
+          ctx.strokeStyle = '#6D8374';
+          ctx.lineWidth = 3;
+          ctx.beginPath();
+          ctx.moveTo(0, 0);
+          ctx.lineTo(0, -140);
+          ctx.stroke();
+          for (let i = 1; i <= 5; i++) {
+            const ly = -i * 24;
+            const side = i % 2 === 0 ? 1 : -1;
+            ctx.fillStyle = i % 2 === 0 ? '#7E9686' : '#94AA9B';
+            ctx.beginPath();
+            ctx.ellipse(side * 16, ly, 16, 11, side * 0.35, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          ctx.restore();
+        };
+
+        drawEucalyptus(220, 410, -0.75, 1.15);
+        drawEucalyptus(530, 410, 0.75, 1.15);
+        drawEucalyptus(300, 310, -0.25, 1.1);
+        drawEucalyptus(480, 330, 0.45, 1.1);
+        drawEucalyptus(180, 490, -1.05, 1.0);
+        drawEucalyptus(570, 480, 1.05, 1.0);
+
+        // Üppige Blüten (Pfingstrosen, Rosen, Ranunkeln)
+        const drawPeony = (cx, cy, r, c1, c2, c3) => {
+          ctx.save();
+          ctx.translate(cx, cy);
+          for (let layer = 0; layer < 4; layer++) {
+            const lr = r * (1 - layer * 0.2);
+            const petals = 9 - layer;
+            ctx.fillStyle = layer % 2 === 0 ? c1 : c2;
+            for (let p = 0; p < petals; p++) {
+              const a = (p / petals) * Math.PI * 2 + layer * 0.4;
+              ctx.beginPath();
+              ctx.ellipse(Math.cos(a) * lr * 0.35, Math.sin(a) * lr * 0.35, lr * 0.62, lr * 0.48, a, 0, Math.PI * 2);
+              ctx.fill();
+            }
+          }
+          ctx.fillStyle = c3;
+          ctx.beginPath();
+          ctx.arc(0, 0, r * 0.22, 0, Math.PI * 2);
+          ctx.fill();
+          ctx.restore();
+        };
+
+        drawPeony(425, 275, 58, '#F9E6EA', '#EFC6D0', '#D996A7');
+        drawPeony(260, 330, 82, '#F8BFD0', '#EEA3BA', '#D77A96');
+        drawPeony(510, 340, 72, '#F5B5C8', '#E594AD', '#C96D89');
+        drawPeony(335, 395, 64, '#F9DCE3', '#ECC0CC', '#B7939C');
+        drawPeony(435, 365, 68, '#F6C2CE', '#E69FB0', '#C9778C');
+        drawPeony(255, 470, 74, '#F5C4CF', '#E49EAE', '#C77589');
+        drawPeony(515, 455, 72, '#F3BECA', '#DF96A7', '#BF6C81');
+        drawPeony(395, 505, 86, '#E89EB6', '#D47B99', '#B35574');
+
+        // Kraftpapier vorne
+        ctx.fillStyle = '#DFC9AA';
+        ctx.beginPath();
+        ctx.moveTo(130, 520);
+        ctx.lineTo(375, 635);
+        ctx.lineTo(465, 920);
+        ctx.lineTo(285, 920);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.fillStyle = '#E8D5B9';
+        ctx.beginPath();
+        ctx.moveTo(620, 520);
+        ctx.lineTo(375, 635);
+        ctx.lineTo(285, 920);
+        ctx.lineTo(465, 920);
+        ctx.closePath();
+        ctx.fill();
+
+        // Zartrosa Chiffon-Schleife
+        ctx.fillStyle = '#E3B4B8';
+        ctx.beginPath();
+        ctx.moveTo(375, 685);
+        ctx.quadraticCurveTo(315, 810, 295, 945);
+        ctx.lineTo(340, 945);
+        ctx.quadraticCurveTo(355, 815, 375, 695);
+        ctx.fill();
+
+        ctx.beginPath();
+        ctx.moveTo(375, 685);
+        ctx.quadraticCurveTo(435, 810, 455, 945);
+        ctx.lineTo(410, 945);
+        ctx.quadraticCurveTo(395, 815, 375, 695);
+        ctx.fill();
+
+        ctx.fillStyle = '#E9C0C3';
+        ctx.beginPath();
+        ctx.ellipse(320, 680, 52, 26, -0.25, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.beginPath();
+        ctx.ellipse(430, 680, 52, 26, 0.25, 0, Math.PI * 2);
+        ctx.fill();
+
+        ctx.fillStyle = '#D89FA5';
+        ctx.beginPath();
+        ctx.roundRect(356, 664, 38, 32, 10);
+        ctx.fill();
+
+        realPhotoImg.src = canvas.toDataURL('image/png');
+      });
+
+      // -------------------------------------------------------------------
+      // 4. Konfetti-Explosion aus Blütenblättern für "Strauß bewundern"
+      // -------------------------------------------------------------------
+      const confettiCanvas = document.getElementById('confetti-canvas');
+      const cCtx = confettiCanvas.getContext('2d');
+      let confettiParticles = [];
+      let confettiAnimId = null;
+
+      function resizeConfettiCanvas() {
+        confettiCanvas.width = window.innerWidth;
+        confettiCanvas.height = window.innerHeight;
+      }
+      window.addEventListener('resize', resizeConfettiCanvas);
+      resizeConfettiCanvas();
+
+      function launchPetalConfetti() {
+        const colors = ['#F6DCE2', '#E89EB6', '#D88C9A', '#FADCE3', '#E6C682', '#C5A059', '#FFF0F4'];
+        const cx = window.innerWidth / 2;
+        const cy = window.innerHeight * 0.45;
+
+        for (let i = 0; i < 230; i++) {
+          const angle = Math.random() * Math.PI * 2;
+          const speed = 4 + Math.random() * 14;
+          confettiParticles.push({
+            x: cx + (Math.random() - 0.5) * 80,
+            y: cy + (Math.random() - 0.5) * 60,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed - 6,
+            size: 7 + Math.random() * 10,
+            color: colors[Math.floor(Math.random() * colors.length)],
+            rotation: Math.random() * Math.PI * 2,
+            vRot: (Math.random() - 0.5) * 0.16,
+            wobble: Math.random() * Math.PI * 2,
+            wobbleSpeed: 0.05 + Math.random() * 0.06,
+            alpha: 1
+          });
+        }
+
+        if (!confettiAnimId) {
+          animateConfetti();
+        }
+      }
+
+      function animateConfetti() {
+        cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+
+        for (let i = confettiParticles.length - 1; i >= 0; i--) {
+          const p = confettiParticles[i];
+          p.wobble += p.wobbleSpeed;
+          p.vx *= 0.985;
+          p.vy += 0.16; // Sanfte Schwerkraft
+          p.x += p.vx + Math.sin(p.wobble) * 1.4;
+          p.y += p.vy;
+          p.rotation += p.vRot;
+
+          if (p.y > confettiCanvas.height + 30) {
+            confettiParticles.splice(i, 1);
+            continue;
+          }
+
+          cCtx.save();
+          cCtx.translate(p.x, p.y);
+          cCtx.rotate(p.rotation);
+          cCtx.fillStyle = p.color;
+          cCtx.globalAlpha = p.alpha;
+
+          // Blütenblatt-Form zeichnen
+          cCtx.beginPath();
+          cCtx.moveTo(0, -p.size);
+          cCtx.bezierCurveTo(p.size * 0.9, -p.size * 0.5, p.size * 0.8, p.size * 0.7, 0, p.size);
+          cCtx.bezierCurveTo(-p.size * 0.8, p.size * 0.7, -p.size * 0.9, -p.size * 0.5, 0, -p.size);
+          cCtx.fill();
+          cCtx.restore();
+        }
+
+        if (confettiParticles.length > 0) {
+          confettiAnimId = requestAnimationFrame(animateConfetti);
+        } else {
+          confettiAnimId = null;
+        }
+      }
+
+      // -------------------------------------------------------------------
+      // 5. Klick-Logik für versteckte Blumen & Strauß-Blumen
+      // -------------------------------------------------------------------
+      const hiddenFlowerNodes = document.querySelectorAll('.hidden-flower');
+      hiddenFlowerNodes.forEach(node => {
+        node.addEventListener('click', () => {
+          const flowerId = node.getAttribute('data-flower-id');
+          if (!flowerId || foundFlowers.has(flowerId)) return;
+
+          if (!musicPlaying && foundFlowers.size === 0) {
+            startMusic();
+          }
+
+          node.classList.add('found');
+          foundFlowers.add(flowerId);
+
+          const bouquetNode = document.getElementById(`bouquet-${flowerId}`);
+          if (bouquetNode) {
+            bouquetNode.classList.remove('locked');
+            bouquetNode.classList.add('unlocked');
+          }
+
+          updateProgress();
+          openFlowerPoem(flowerId);
+        });
+      });
+
+      const bouquetFlowerNodes = document.querySelectorAll('.bouquet-flower');
+      bouquetFlowerNodes.forEach(node => {
+        node.addEventListener('click', () => {
+          const flowerId = node.getAttribute('data-flower-id');
+          if (!foundFlowers.has(flowerId)) return;
+          openFlowerPoem(flowerId);
+        });
+      });
+
+      const royalRoseNode = document.getElementById('bouquet-royal');
+      royalRoseNode.addEventListener('click', () => {
+        if (foundFlowers.size < totalFlowers) return;
+        openRoyalPoem();
+      });
+
+      function updateProgress() {
+        const count = foundFlowers.size;
+        const pct = (count / totalFlowers) * 100;
+
+        document.getElementById('progress-text').textContent = `${count} von ${totalFlowers} Blumen gefunden`;
+        document.getElementById('progress-bar').style.width = `${pct}%`;
+        document.getElementById('bouquet-badge').textContent = `${count} / ${totalFlowers} Blüten`;
+
+        if (count === totalFlowers) {
+          document.getElementById('scene-status').textContent = "Alle 6 Blumen entdeckt!";
+          document.getElementById('bouquet-footer-hint').innerHTML =
+            "<strong>Alle 6 Blumen gefunden!</strong> Die Goldene Rose in der Mitte blüht jetzt – tippe auf sie für das Endgedicht.";
+          document.getElementById('bouquet-footer-hint').classList.add('text-deepRose');
+
+          royalRoseNode.classList.remove('opacity-0', 'pointer-events-none');
+          royalRoseNode.classList.add('royal-rose-unlocked');
+        }
+      }
+
+      // -------------------------------------------------------------------
+      // 6. Gedichtkarte (Modal) & Finale-Übergang ("Strauß bewundern")
+      // -------------------------------------------------------------------
+      const modal = document.getElementById('card-modal');
+      const modalBox = document.getElementById('card-modal-box');
+      const modalMeta = document.getElementById('modal-meta');
+      const modalTitle = document.getElementById('modal-title');
+      const modalBody = document.getElementById('modal-body');
+      const closeXBtn = document.getElementById('modal-close-x');
+      const continueBtn = document.getElementById('modal-continue-btn');
+
+      const finaleOverlay = document.getElementById('finale-overlay');
+      const finaleSvgStage = document.getElementById('finale-svg-stage');
+      const finalePhotoStage = document.getElementById('finale-photo-stage');
+      const finaleCloseBtn = document.getElementById('finale-close-btn');
+      const replayConfettiBtn = document.getElementById('replay-confetti-btn');
+
+      function openFlowerPoem(flowerId) {
+        const data = CONFIG.blumenDaten.find(b => b.id === flowerId);
+        if (!data) return;
+
+        openModal({
+          meta: data.nummer,
+          title: data.titel,
+          strophen: data.strophen,
+          isFinal: false
+        });
+      }
+
+      function openRoyalPoem() {
+        const gold = CONFIG.goldeneRose;
+        openModal({
+          meta: gold.nummer,
+          title: gold.titel,
+          strophen: gold.strophen,
+          isFinal: true
+        });
+      }
+
+      function openModal({ meta, title, strophen, isFinal }) {
+        currentModalIsFinal = isFinal;
+        modalMeta.textContent = meta;
+        modalTitle.textContent = title;
+        modalBody.innerHTML = '';
+
+        strophen.forEach((stropheText, index) => {
+          const p = document.createElement('p');
+          p.style.whiteSpace = 'pre-line';
+          p.textContent = stropheText;
+
+          if (isFinal && index === strophen.length - 1) {
+            p.className = 'font-serif italic text-xl sm:text-2xl text-deepRose pt-3 border-t border-gold/30';
+          }
+          modalBody.appendChild(p);
+        });
+
+        continueBtn.textContent = isFinal ? "Strauß bewundern ❤️" : "Weiter zum Strauß";
+
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+        requestAnimationFrame(() => {
+          modal.classList.remove('opacity-0');
+          modalBox.classList.remove('scale-95', 'opacity-0');
+          modalBox.classList.add('scale-100', 'opacity-100');
+        });
+      }
+
+      function openGrandBouquetFinale() {
+        // Aktuellen fertigen SVG-Strauß klonen und groß ins Zentrum setzen
+        const originalBouquet = document.getElementById('bouquet-svg');
+        const clonedBouquet = originalBouquet.cloneNode(true);
+        clonedBouquet.removeAttribute('id');
+        clonedBouquet.querySelectorAll('[id]').forEach(el => el.removeAttribute('id'));
+        clonedBouquet.classList.add('w-full', 'h-full', 'object-contain');
+
+        finaleSvgStage.innerHTML = '';
+        finaleSvgStage.appendChild(clonedBouquet);
+
+        // Ausgangszustand für langsame Transformation zurücksetzen
+        finaleSvgStage.classList.remove('opacity-0', 'scale-105');
+        finaleSvgStage.classList.add('opacity-100', 'scale-100');
+        finalePhotoStage.classList.remove('opacity-100', 'scale-100');
+        finalePhotoStage.classList.add('opacity-0', 'scale-95');
+
+        finaleOverlay.classList.remove('hidden');
+        finaleOverlay.classList.add('flex');
+
+        requestAnimationFrame(() => {
+          finaleOverlay.classList.remove('opacity-0');
+        });
+
+        // Erst den großen illustrierten Strauß wirken lassen, dann langsam ins echte Foto überblenden.
+        // Die Blütenblätter explodieren erst, wenn die Verwandlung abgeschlossen ist.
+        setTimeout(() => {
+          finaleSvgStage.classList.remove('opacity-100', 'scale-100');
+          finaleSvgStage.classList.add('opacity-0', 'scale-105');
+
+          finalePhotoStage.classList.remove('opacity-0', 'scale-95');
+          finalePhotoStage.classList.add('opacity-100', 'scale-100');
+
+          setTimeout(() => {
+            launchPetalConfetti();
+          }, 3900);
+        }, 1100);
+      }
+
+      function closeModal(triggerFinale = false) {
+        modal.classList.add('opacity-0');
+        modalBox.classList.remove('scale-100', 'opacity-100');
+        modalBox.classList.add('scale-95', 'opacity-0');
+
+        setTimeout(() => {
+          modal.classList.add('hidden');
+          modal.classList.remove('flex');
+
+          if (triggerFinale && currentModalIsFinal) {
+            openGrandBouquetFinale();
+            return;
+          }
+
+          if (foundFlowers.size === totalFlowers && !royalAutoOpened) {
+            royalAutoOpened = true;
+            showToast("Alle 6 Blumen gefunden! Tippe jetzt auf die Goldene Rose in deinem Strauß.");
+          }
+        }, 300);
+      }
+
+      closeXBtn.addEventListener('click', () => closeModal(false));
+      continueBtn.addEventListener('click', () => closeModal(true));
+      modal.addEventListener('click', (e) => {
+        if (e.target === modal) closeModal(false);
+      });
+
+      finaleCloseBtn.addEventListener('click', () => {
+        finaleOverlay.classList.add('opacity-0');
+        setTimeout(() => {
+          finaleOverlay.classList.add('hidden');
+          finaleOverlay.classList.remove('flex');
+        }, 500);
+      });
+
+      replayConfettiBtn.addEventListener('click', () => {
+        launchPetalConfetti();
+      });
+
+      document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+          if (!modal.classList.contains('hidden')) {
+            closeModal(false);
+          } else if (!finaleOverlay.classList.contains('hidden')) {
+            finaleCloseBtn.click();
+          }
+        }
+      });
+
+      let toastTimeout = null;
+      const toastEl = document.getElementById('toast-message');
+      function showToast(msg) {
+        toastEl.textContent = msg;
+        toastEl.classList.remove('opacity-0');
+        clearTimeout(toastTimeout);
+        toastTimeout = setTimeout(() => {
+          toastEl.classList.add('opacity-0');
+        }, 3800);
+      }
+    });
+  </script>
+</body>
+</html>%                                                                                                                                                                                                             tigran@MacBook-Pro-von-Tigran Downloads % 
